@@ -119,7 +119,7 @@ const change=btn("Change class code",async()=>{if(!confirm("Change the code? The
 change.hidden=true;box(code,m,change);const r=await sb.rpc("get_join_code");
 if(r.error)code.textContent="Could not load the code: "+r.error.message;else if(!r.data)code.textContent="Only the president can see the class code.";else{code.textContent="Class code: "+r.data;change.hidden=false}}
 function requestsPage(){box(btn("Refresh list",async()=>{note="";await loadRequests();render()}));
-if(!requests.length)return box(el("div","No class requests."));
+if(!requests.length)box(el("div","No class requests."));
 const decide=async(x,ok)=>{if(!ok&&!confirm("Reject "+x.class_name+"?"))return;const r=await sb.rpc("review_class",{rid:x.id,ok});note=r.error?"Not saved: "+r.error.message:x.class_name+(ok?" approved.":" rejected.");await loadRequests();render()};
 requests.forEach(x=>box(el("strong",x.class_name),el("p",(x.full_name||"No name")+" · "+x.email),btn("Approve",()=>decide(x,true)),btn("Reject",()=>decide(x,false))));
 box(el("strong","Delete a class"),...(allClasses.length?allClasses.map(c=>{const d=el("div");d.className="person";d.append(el("span",c.name+" · "+c.members+(c.members==1?" member":" members")),btn("Delete",()=>removeClass(c)));return d}):[el("div","No classes you can delete.")]))}

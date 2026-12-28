@@ -67,7 +67,45 @@ let tab="Newsfeed",req=null,open=true,inbox=[],slips=[],titles={},badge={},confi
 const F={};let cfg=null;
 function fix(k,h){const names=JSON.stringify(roster).replace(/</g,"\\u003c");
 return h.replace("<script>",()=>"<script>const NAMES="+names+";").split('"/45"').join('"/'+cfg.n+'"')}
-function build(){for(const k in SRC){const f=document.createElement("iframe");f.title=k;f.hidden=true;f.onload=()=>{F[k].ready=true;render()};f.srcdoc=fix(k,SRC[k]);$("screens").append(f);F[k]=f}}
+const THEME=`<style class="look">
+html:root:root{--bg:#0b101c;--card:#151c2d;--ink:#f1f4fb;--mute:#97a3bd;--acc:#4f8ff7;--sun:#ffe78a}
+html body{font-family:"SF Pro Text","Segoe UI",system-ui,sans-serif;background:var(--bg)}
+html body h1,html body h2,html body .hero h1{color:var(--ink)!important;letter-spacing:-.01em}
+html body .box,html body .sheet{background:var(--card);border:1px solid #222c43;border-radius:22px;padding:1.15rem;margin-block:1rem}
+html body .box>*+*{margin-top:.7rem}
+html body input,html body select,html body textarea{background:#0f1525;border:1px solid #2b3652;border-radius:14px;padding:.75rem .9rem;margin-block:.4rem}
+html body button:not(.link):not(.paid){background:var(--acc)!important;border:1px solid transparent!important;border-radius:14px;font-weight:600;min-height:44px;padding:.65rem 1rem}
+html body button+button{margin-top:.5rem}
+html body .nav button+button,html body #cal button+button,html body nav button+button,html body header button+button{margin-top:0}
+html body .person{gap:.7rem;padding-block:.7rem;margin:0;border-bottom:1px solid #222c43}
+html body .person:last-child{border:0}
+html body .row{gap:.8rem;flex-wrap:wrap}
+html body #cal{gap:4px}
+html body #cal button:not(.sel){background:#1c2438!important;color:var(--ink)!important;border-radius:12px;min-width:0;padding:2px}
+html body #cal button.today{border-color:var(--acc)!important}
+html body .hero,html body #app header{background:var(--bg)!important}
+html body #app header{padding-block:1rem;border-bottom:1px solid #222c43}
+html body #app header button,html body #pushbtn,html body .person button{background:#1d2841!important;color:#cfe0ff!important}
+html body #app nav{flex-wrap:nowrap!important;overflow-x:auto;gap:.25rem;background:var(--card);border-top:1px solid #222c43;padding:.5rem .5rem calc(.5rem + env(safe-area-inset-bottom,0px))}
+html body #app nav button{flex:1 0 4.1rem!important;margin:0;border-radius:14px!important}
+html body #app nav button.on{background:#1d2b4a!important;color:#8db8ff!important}
+</style><style class="look">
+html[data-look=light]:root{--bg:#f4f7fc;--card:#ffffff;--ink:#121a2e;--mute:#596580;--acc:#2f6fe0;--sun:#ffe78a;color-scheme:light}
+html[data-look=light]:root body .box,html[data-look=light]:root body .sheet{border-color:#dfe6f2}
+html[data-look=light]:root body input,html[data-look=light]:root body select,html[data-look=light]:root body textarea{background:#fff;border-color:#cbd5e8}
+html[data-look=light]:root body .person,html[data-look=light]:root body #app header,html[data-look=light]:root body #app nav{border-color:#dfe6f2}
+html[data-look=light]:root body .hero *,html[data-look=light]:root body #app header h1,html[data-look=light]:root body #app header small,html[data-look=light]:root body #app header div{color:var(--ink)!important}
+html[data-look=light]:root body .link{color:#2458b8!important}
+html[data-look=light]:root body #cal button:not(.sel){background:#eaf0fa!important}
+html[data-look=light]:root body #app header button,html[data-look=light]:root body #pushbtn,html[data-look=light]:root body .person button{background:#e6eeff!important;color:#1d4ea8!important}
+html[data-look=light]:root body #app nav button.on{background:#e6eeff!important;color:#1d4ea8!important}
+</style>`;document.body.insertAdjacentHTML("beforeend",THEME);
+let look="dark";try{look=localStorage.getItem("look")||"dark"}catch(e){}
+const NAMES={dark:"🌙 Dark",light:"☀️ Light",classic:"🎨 Past colors"},lookBtn=document.createElement("button");lookBtn.type="button";
+function applyLook(){for(const d of [document,...[...document.querySelectorAll("iframe")].map(f=>f.contentDocument)]){if(!d)continue;d.documentElement.dataset.look=look;d.querySelectorAll("style.look").forEach(x=>x.media=look==="classic"?"not all":"all")}lookBtn.textContent=NAMES[look]}
+lookBtn.onclick=()=>{const k=Object.keys(NAMES);look=k[(k.indexOf(look)+1)%k.length];try{localStorage.setItem("look",look)}catch(e){}applyLook()};
+document.getElementById("logout").before(lookBtn);applyLook();
+function build(){for(const k in SRC){const f=document.createElement("iframe");f.title=k;f.hidden=true;f.onload=()=>{F[k].ready=true;applyLook();render()};f.srcdoc=fix(k,SRC[k])+THEME;$("screens").append(f);F[k]=f}}
 function rules(){const need=Math.floor(cfg.n/2)+1;return[cfg.name+" has "+cfg.n+" members.",...Object.entries(titles).map(([t,v])=>t+": "+v),
 "A discussion starts once "+need+" members are in.","Polls stay open for "+cfg.h+" hour"+(cfg.h>1?"s":"")+".",
 cfg.r==="all"?"A decision needs "+need+" votes for the same option.":"At least "+need+" must vote, and a majority of them decides.","A tie or no majority means another round.","Do not share private information.","Rules change only by class vote.",...(cfg.x?[cfg.x]:[])]}

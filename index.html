@@ -196,7 +196,7 @@ $("logout").onclick=$("logout2").onclick=logout;
 $("again").onclick=async()=>{$("wmsg").textContent="Checking…";const {data}=await sb.auth.getSession();if(!data.session)return location.reload();await enter(data.session.user);$("wmsg").textContent=$("wait").hidden?"":"Still waiting for approval."};
 const showPick=()=>{$("auth").hidden=true;$("app").hidden=true;$("wait").hidden=false;$("pick").hidden=false;$("pend").hidden=true;requestStatus()};
 const requestStatus=async()=>{const r=await sb.rpc("my_request"),x=r.data&&r.data[0];if(x&&x.status!=="approved")$("wmsg").textContent=x.status==="pending"?x.class_name+" is waiting for the editor's approval. Log in again later to check.":"Your request for "+x.class_name+" was not approved."};
-async function classBar(){const {data,error}=await sb.rpc("my_classes");if(error)return;
+async function classBar(){const {data,error}=await sb.rpc("my_classes");if(error||!data.length)return;
 for(const [id,before] of [["bar1","logout"],["bar2","logout2"]]){let s=$(id);if(!s){s=document.createElement("select");s.id=id;s.setAttribute("aria-label","My classes");$(before).before(s)}
 const opt=(v,t,on)=>{const o=new Option(t,v,on,on);return o};
 s.replaceChildren(...(data.some(c=>c.active)?[]:[opt("","Choose a class",true)]),...data.map(c=>opt(c.id,c.name,c.active)),opt("+","+ Join or create a class",false));

@@ -101,7 +101,7 @@ html[data-look=light]:root body #app header button,html[data-look=light]:root bo
 html[data-look=light]:root body #app nav button.on{background:#e6eeff!important;color:#1d4ea8!important}
 </style>`;document.body.insertAdjacentHTML("beforeend",THEME);
 let look="dark";try{look=localStorage.getItem("look")||"dark"}catch(e){}
-const NAMES={dark:"🌙 Dark",light:"☀️ Light",classic:"🎨 Past colors"},lookBtn=document.createElement("button");lookBtn.type="button";
+const NAMES={dark:"🌙 Dark",light:"☀️ Light",classic:"🔵 Blue"},lookBtn=document.createElement("button");lookBtn.type="button";
 function applyLook(){for(const d of [document,...[...document.querySelectorAll("iframe")].map(f=>f.contentDocument)]){if(!d)continue;d.documentElement.dataset.look=look;d.querySelectorAll("style.look").forEach(x=>x.media=look==="classic"?"not all":"all")}lookBtn.textContent=NAMES[look]}
 lookBtn.onclick=()=>{const k=Object.keys(NAMES);look=k[(k.indexOf(look)+1)%k.length];try{localStorage.setItem("look",look)}catch(e){}applyLook()};
 document.getElementById("logout").before(lookBtn);applyLook();
